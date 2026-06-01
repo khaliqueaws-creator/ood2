@@ -1,0 +1,176 @@
+---
+title: "TestDataKaggle"
+author: "Shazib Wajidi"
+date: "2026-05-20"
+---
+
+
+```{r}
+install.packages("ggplot2")
+install.packages("dplyr")
+
+library(ggplot2)
+library(dplyr)
+```
+
+
+## Bring it in
+```{r}
+list.files()
+```
+
+```{r}
+data <- read.csv("Multiple Cause of Death, 1999-2014.csv")
+```
+
+```{r}
+str(data)
+```
+## Cleaning the data
+```{r}
+data$Deaths <- as.numeric(data$Deaths)
+data$Crude.Rate <- as.numeric(data$Crude.Rate)
+```
+## data summary
+```{r}
+summary(data)
+
+head(data)
+
+colSums(is.na(data))
+```
+## display graph
+```{r}
+yearly_deaths <- aggregate(Deaths ~ Year,
+                           data = data,
+                           sum)
+
+plot(yearly_deaths$Year,
+     yearly_deaths$Deaths,
+     type = "l",
+     col = "red",
+     lwd = 3,
+     main = "Total Opioid Deaths Over Time",
+     xlab = "Year",
+     ylab = "Deaths")
+```
+
+## histogram of deaths
+```{r}
+hist(data$Deaths,
+     col = "skyblue",
+     border = "black",
+     main = "Distribution of Opioid Deaths",
+     xlab = "Deaths")
+
+boxplot(data$Deaths,
+        col = "orange",
+        main = "Boxplot of Opioid Deaths",
+        ylab = "Deaths")
+```
+
+## BOXPLOT TO IDENTIFY OUTLIERS
+```{r}
+boxplot(data$Deaths,
+        col = "orange",
+        main = "Boxplot of Opioid Deaths",
+        ylab = "Deaths")
+```
+## IDENTIFYING STATES WITH MOST DEATHS
+```{r}
+state_totals <- aggregate(Deaths ~ State,
+                          data = data,
+                          sum)
+
+top_states <- state_totals[order(-state_totals$Deaths), ][1:10, ]
+
+barplot(top_states$Deaths,
+        names.arg = top_states$State,
+        col = "darkred",
+        las = 2,
+        main = "Top 10 States by Opioid Deaths",
+        ylab = "Total Deaths")
+```
+## POPULATION VS DEATHS
+```{r}
+plot(data$Population,
+     data$Deaths,
+     pch = 19,
+     col = "purple",
+     xlab = "Population",
+     ylab = "Deaths",
+     main = "Population vs Opioid Deaths")
+
+abline(lm(Deaths ~ Population, data = data),
+       col = "black",
+       lwd = 2)
+```
+
+## CRUDE RATE OVER TIME
+```{r}
+yearly_rate <- aggregate(Crude.Rate ~ Year,
+                         data = data,
+                         mean)
+
+plot(yearly_rate$Year,
+     yearly_rate$Crude.Rate,
+     type = "l",
+     col = "blue",
+     lwd = 3,
+     main = "Average Crude Rate Over Time",
+     xlab = "Year",
+     ylab = "Crude Rate")
+```
+
+
+## MULTI STATE OVER TIME
+```{r}
+selected <- subset(data,
+                   State %in% c("Ohio",
+                                "Kentucky",
+                                "West Virginia"))
+
+ohio <- subset(selected, State == "Ohio")
+kentucky <- subset(selected, State == "Kentucky")
+wv <- subset(selected, State == "West Virginia")
+
+plot(ohio$Year,
+     ohio$Deaths,
+     type = "l",
+     col = "red",
+     lwd = 2,
+     ylim = range(selected$Deaths),
+     xlab = "Year",
+     ylab = "Deaths",
+     main = "High-Risk States Comparison")
+
+lines(kentucky$Year,
+      kentucky$Deaths,
+      col = "blue",
+      lwd = 2)
+
+lines(wv$Year,
+      wv$Deaths,
+      col = "green",
+      lwd = 2)
+
+legend("topleft",
+       legend = c("Ohio",
+                  "Kentucky",
+                  "West Virginia"),
+       col = c("red",
+               "blue",
+               "green"),
+       lwd = 2)
+```
+
+
+## CORRELATION MATRIX
+```{r}
+numeric_data <- data[, c("Deaths",
+                         "Population",
+                         "Crude.Rate")]
+
+cor(numeric_data,
+    use = "complete.obs")
+```
